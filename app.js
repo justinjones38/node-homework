@@ -25,9 +25,9 @@ app.use(
 
 app.use(cookieParser());
 
-app.use("/api/users", router);
 
 app.use(express.json());
+app.use("/api/users", router);
 
 app.use(helmet());
 app.use(xss());
