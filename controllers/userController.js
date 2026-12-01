@@ -45,7 +45,7 @@ async function register(req, res, next) {
     });
     const csrfToken = setJwtCookie(req, res, user)
     res.status(201).json({
-      name: user.name, email: user.email, csrfToken
+      user: {name: user.name, email: user.email}, csrfToken
     })
   } catch (err) {
     if (err.code === "P2002") {
