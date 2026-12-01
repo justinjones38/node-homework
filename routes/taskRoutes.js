@@ -1,5 +1,5 @@
 const express = require("express");
-const {create, index, show, update, deleteTask} = require("../controllers/taskController");
+const {create, index, show, update, deleteTask, bulkCreate} = require("../controllers/taskController");
 const jwtMiddleware = require("../middleware/jwtMiddleware")
 const router = express.Router();
 

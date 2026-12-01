@@ -27,7 +27,7 @@ async function create(req, res) {
     data: {
       title: value.title,
       isCompleted: value.isCompleted,
-      userId: global.user_id,
+      userId: req.user.id,
     },
     select: { id: true, title: true, isCompleted: true, priority: true }, // specify the column values to return
   });
@@ -38,7 +38,7 @@ async function create(req, res) {
 }
 
 async function index(req, res) {
-  const whereClause = { userId: global.user_id };
+  const whereClause = { userId: req.user.id };
 
   if (req.query.find) {
     whereClause.title = {
@@ -55,7 +55,7 @@ async function index(req, res) {
   // Get tasks with pagination and eager loading
   const tasks = await prisma.task.findMany({
     where: {
-      userId: global.user_id, // only the tasks for this user!
+      userId: req.user.id, // only the tasks for this user!
     },
     select: { title: true, isCompleted: true, id: true },
   });
@@ -220,7 +220,7 @@ const bulkCreate = async (req, res, next) => {
       title: value.title,
       isCompleted: value.isCompleted || false,
       priority: value.priority || "medium",
-      userId: global.user_id,
+      userId: req.user.id,
     });
   }
 

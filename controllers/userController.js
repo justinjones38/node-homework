@@ -43,6 +43,10 @@ async function register(req, res, next) {
       data: { name: value.name, email: value.email, hashedPassword: value.hashed_password },
       select: { name: true, email: true, id: true }, // specify the column values to return
     });
+    const csrfToken = setJwtCookie(req, res, user)
+    res.status(201).json({
+      name: user.name, email: user.email, csrfToken
+    })
   } catch (err) {
     if (err.code === "P2002") {
       // send the appropriate error back -- the email was already registered
@@ -70,11 +74,11 @@ async function logon(req, res) {
       message: "Email/Password not correct",
     });
   }
-  setJwtCookie(req, res, user)
-  global.user_id = user.id;
+  const csrfToken = setJwtCookie(req, res, user)
   res.status(200).json({
     name: user.name,
     email: user.email,
+    csrfToken
   });
 }
 

@@ -11,9 +11,6 @@ global.user_id = null;
 global.users = [];
 global.tasks = [];
 
-
-app.use("/api/users", router);
-app.use(cookieParser());
 app.set("trust proxy", 1);
 const helmet = require("helmet");
 const { xss } = require("express-xss-sanitizer");
@@ -25,12 +22,14 @@ app.use(
     max: 100, // limit each IP to 100 requests per windowMs
   }),
 );
-app.use(helmet());
-app.use(xss());
 
-
+app.use("/api/users", router);
+app.use(cookieParser());
 
 app.use(express.json());
+
+app.use(helmet());
+app.use(xss());
 
 app.get("/health", async (req, res) => {
   try {
