@@ -27,10 +27,11 @@ app.use(cookieParser());
 
 
 app.use(express.json());
+
+app.use(xss());
 app.use("/api/users", router);
 
 app.use(helmet());
-app.use(xss());
 
 app.use("/api/tasks", taskRouter)
 
