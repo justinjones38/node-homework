@@ -23,13 +23,16 @@ app.use(
   }),
 );
 
-app.use("/api/users", router);
 app.use(cookieParser());
+
+app.use("/api/users", router);
 
 app.use(express.json());
 
 app.use(helmet());
 app.use(xss());
+
+app.use("/api/tasks", taskRouter)
 
 app.get("/health", async (req, res) => {
   try {
