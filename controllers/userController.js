@@ -19,7 +19,7 @@ async function comparePassword(inputPassword, storedHash) {
   return crypto.timingSafeEqual(keyBuffer, derivedKey);
 }
 
-async function register(req, res) {
+async function register(req, res, next) {
   const { error, value } = userSchema.validate(req.body, { abortEarly: false });
   if (error) {
     return res.status(400).json({
@@ -28,10 +28,13 @@ async function register(req, res) {
     });
   }
   let user = null;
-  // global.user_id = result.rows[0].id;
 
   value.hashed_password = await hashPassword(value.password);
   // the code to here is like the in-memory version
+  // Do the Joi validation, so that value contains the user entry you want.
+  // hash the password, and put it in value.hashedPassword
+  // delete value.password as that doesn't get stored
+  // In your register method, after validation and password hashing:
   // Do the Joi validation, so that value contains the user entry you want.
   // hash the password, and put it in value.hashedPassword
   // delete value.password as that doesn't get stored
@@ -40,25 +43,15 @@ async function register(req, res) {
       data: { name: value.name, email: value.email, hashedPassword: value.hashed_password },
       select: { name: true, email: true, id: true }, // specify the column values to return
     });
-    setJwtCookie(req, res, user)
   } catch (err) {
-    if (err.name === "PrismaClientKnownRequestError" && err.code === "P2002") {
+    if (err.code === "P2002") {
       // send the appropriate error back -- the email was already registered
-      return res.status(404).json({
-        message: "Duplicate email"
-      })
+      return res.status(400).json({ error: "Email already registered" });
     } else {
       return next(err); // the error handler takes care of other errors
     }
   }
-  // otherwise register succeeded, so set global.user_id with user.id, and do the
-  // appropriate res.status().json().
-  return res.status(201).json({
-    name: user.name,
-    email: user.email,
-  });
 }
-
 async function logon(req, res) {
   const { email, password } = req.body;
   lowercaseEmail = email.toLowerCase(); // Joi validation always converts the email to lower case
