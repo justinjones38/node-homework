@@ -27,7 +27,7 @@ async function create(req, res) {
     data: {
       title: value.title,
       isCompleted: value.isCompleted,
-      userId: global.user_id,
+      userId: req.user.id,
     },
     select: { id: true, title: true, isCompleted: true }, // specify the column values to return
   });
@@ -40,7 +40,7 @@ async function create(req, res) {
 async function index(req, res) {
   const tasks = await prisma.task.findMany({
     where: {
-      userId: global.user_id, // only the tasks for this user!
+      userId: req.user.id, // only the tasks for this user!
     },
     select: { title: true, isCompleted: true, id: true },
   });
@@ -66,7 +66,7 @@ async function show(req, res) {
   }
 
   const task = await prisma.task.findUnique({
-    where: { userId: global.user_id, id: taskId },
+    where: { userId: req.user.id, id: taskId },
   });
 
   if (!task) {
@@ -102,7 +102,7 @@ async function update(req, res) {
       data: value,
       where: {
         id: taskId,
-        userId: global.user_id,
+        userId: req.user.id,
       },
       select: { title: true, isCompleted: true, id: true },
     });
@@ -133,7 +133,7 @@ async function deleteTask(req, res) {
       });
     }
     const task = await prisma.task.delete({
-      where: { userId: global.user_id, id: taskId },
+      where: { userId: req.user.id, id: taskId },
     });
     const { user_id, ...sanitizedTask } = task;
 

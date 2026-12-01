@@ -1,20 +1,36 @@
 const express = require("express");
 const app = express();
-const authMiddleware = require("./middleware/auth");
 const taskRouter = require("./routes/taskRoutes");
 const router = require("./routes/userRoutes");
 const { errorHandler } = require("./middleware/error-handler");
 const { notFound } = require("./middleware/not-found");
 const prisma = require("./db/prisma");
+const cookieParser = require("cookie-parser");
 
 global.user_id = null;
 global.users = [];
 global.tasks = [];
 
-app.use(express.json());
 
 app.use("/api/users", router);
-app.use("/api/tasks", authMiddleware, taskRouter);
+app.use(cookieParser());
+app.set("trust proxy", 1);
+const helmet = require("helmet");
+const { xss } = require("express-xss-sanitizer");
+const rateLimiter = require("express-rate-limit");
+
+app.use(
+  rateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limit each IP to 100 requests per windowMs
+  }),
+);
+app.use(helmet());
+app.use(xss());
+
+
+
+app.use(express.json());
 
 app.get("/health", async (req, res) => {
   try {
