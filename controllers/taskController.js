@@ -52,6 +52,15 @@ async function index(req, res) {
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
 
+  const pagination = {
+    page,
+    limit,
+    total: totalTasks,
+    pages: Math.ceil(totalTasks / limit),
+    hasNext: page * limit < totalTasks,
+    hasPrev: page > 1,
+  };
+
   // Get tasks with pagination and eager loading
   const tasks = await prisma.task.findMany({
     where: {
@@ -241,4 +250,4 @@ const bulkCreate = async (req, res, next) => {
   }
 };
 
-module.exports = { create, index, show, update, deleteTask, bulkCreate};
+module.exports = { create, index, show, update, deleteTask, bulkCreate };
