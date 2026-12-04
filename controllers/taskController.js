@@ -27,8 +27,7 @@ async function create(req, res) {
     data: {
       title: value.title,
       isCompleted: value.isCompleted,
-      userId: global.user_id,
-      priority: value.priority
+      userId: req.user.id,
     },
     select: { id: true, title: true, isCompleted: true, priority: true }, // specify the column values to return
   });
@@ -39,7 +38,7 @@ async function create(req, res) {
 }
 
 async function index(req, res) {
-  const whereClause = { userId: global.user_id };
+  const whereClause = { userId: req.user.id };
 
   if (req.query.find) {
     whereClause.title = {
@@ -53,37 +52,7 @@ async function index(req, res) {
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
 
-  // Get tasks with pagination and eager loading
-  const tasks = await prisma.task.findMany({
-    where: whereClause,
-    select: {
-      id: true,
-      title: true,
-      isCompleted: true,
-      priority: true,
-      createdAt: true,
-      User: {
-        select: {
-          name: true,
-          email: true,
-        },
-      },
-    },
-    skip: skip,
-    take: limit,
-    orderBy: { createdAt: "desc" },
-  });
-
-  // Get total count for pagination metadata
-  const totalTasks = await prisma.task.count({
-    where: whereClause,
-  });
-
-  // Build pagination object with complete metadata
-  // Hint: The test expects page, limit, total, pages, hasNext, hasPrev
-  // Use Math.ceil() to calculate pages, and compare page * limit with total for hasNext
   const pagination = {
-    // ... you need to build this object
     page,
     limit,
     total: totalTasks,
@@ -92,6 +61,13 @@ async function index(req, res) {
     hasPrev: page > 1,
   };
 
+  // Get tasks with pagination and eager loading
+  const tasks = await prisma.task.findMany({
+    where: {
+      userId: req.user.id, // only the tasks for this user!
+    },
+    select: { title: true, isCompleted: true, id: true },
+  });
   if (!tasks) {
     return res.status(404).json({
       message: "No tasks available",
@@ -120,7 +96,7 @@ async function show(req, res) {
   }
 
   const task = await prisma.task.findUnique({
-    where: { userId: global.user_id, id: taskId },
+    where: { userId: req.user.id, id: taskId },
   });
 
   if (!task) {
@@ -156,7 +132,7 @@ async function update(req, res) {
       data: value,
       where: {
         id: taskId,
-        userId: global.user_id,
+        userId: req.user.id,
       },
       select: { title: true, isCompleted: true, id: true, priority: true },
     });
@@ -187,7 +163,7 @@ async function deleteTask(req, res) {
       });
     }
     const task = await prisma.task.delete({
-      where: { userId: global.user_id, id: taskId },
+      where: { userId: req.user.id, id: taskId },
     });
     const { user_id, ...sanitizedTask } = task;
 
@@ -253,7 +229,7 @@ const bulkCreate = async (req, res, next) => {
       title: value.title,
       isCompleted: value.isCompleted || false,
       priority: value.priority || "medium",
-      userId: global.user_id,
+      userId: req.user.id,
     });
   }
 
@@ -274,4 +250,4 @@ const bulkCreate = async (req, res, next) => {
   }
 };
 
-module.exports = { create, index, show, update, deleteTask, bulkCreate};
+module.exports = { create, index, show, update, deleteTask, bulkCreate };
