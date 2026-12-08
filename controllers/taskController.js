@@ -46,6 +46,9 @@ async function index(req, res) {
       mode: "insensitive", // Case-insensitive search (ILIKE in PostgreSQL)
     };
   }
+  const totalTasks = await prisma.task.count({
+    where: whereClause
+  })
 
   // Parse pagination parameters
   const page = parseInt(req.query.page) || 1;
@@ -68,7 +71,7 @@ async function index(req, res) {
     },
     select: { title: true, isCompleted: true, id: true },
   });
-  if (!tasks) {
+  if (tasks.length === 0) {
     return res.status(404).json({
       message: "No tasks available",
     });
