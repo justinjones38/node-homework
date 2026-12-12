@@ -2,6 +2,7 @@ const { sanitize } = require("express-xss-sanitizer");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
 const prisma = require("../db/prisma");
 
+
 const taskCounter = (() => {
   let lastTaskNumber = 0;
   return () => {
@@ -28,6 +29,7 @@ async function create(req, res) {
       title: value.title,
       isCompleted: value.isCompleted,
       userId: req.user.id,
+      priority: value.priority
     },
     select: { id: true, title: true, isCompleted: true, priority: true }, // specify the column values to return
   });
@@ -111,7 +113,7 @@ async function show(req, res) {
   return res.status(200).json(sanitizedTask);
 }
 
-async function update(req, res) {
+async function update(req, res, next) {
   const { error, value } = patchTaskSchema.validate(req.body, {
     abortEarly: false,
   });

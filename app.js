@@ -1,7 +1,9 @@
+const dotenv = require("dotenv").config();
 const express = require("express");
 const app = express();
 const taskRouter = require("./routes/taskRoutes");
 const router = require("./routes/userRoutes");
+const analyticRouter = require("./routes/analyticRoutes")
 const { errorHandler } = require("./middleware/error-handler");
 const { notFound } = require("./middleware/not-found");
 const prisma = require("./db/prisma");
@@ -35,6 +37,8 @@ app.use(helmet());
 
 app.use("/api/tasks", taskRouter)
 
+app.use("/api/analytics", analyticRouter)
+
 app.get("/health", async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -49,7 +53,7 @@ app.get("/health", async (req, res) => {
 app.use(notFound);
 app.use(errorHandler);
 
-const server = app.listen(2000, () => console.log("Port running"));
+const server = app.listen(3000, () => console.log("Port running"));
 let isShuttingDown = false;
 
 async function shutdown(code = 0) {
