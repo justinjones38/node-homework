@@ -2,7 +2,6 @@ const { sanitize } = require("express-xss-sanitizer");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
 const prisma = require("../db/prisma");
 
-
 const taskCounter = (() => {
   let lastTaskNumber = 0;
   return () => {
@@ -29,7 +28,7 @@ async function create(req, res) {
       title: value.title,
       isCompleted: value.isCompleted,
       userId: req.user.id,
-      priority: value.priority
+      priority: value.priority,
     },
     select: { id: true, title: true, isCompleted: true, priority: true }, // specify the column values to return
   });
@@ -49,8 +48,8 @@ async function index(req, res) {
     };
   }
   const totalTasks = await prisma.task.count({
-    where: whereClause
-  })
+    where: whereClause,
+  });
 
   // Parse pagination parameters
   const page = parseInt(req.query.page) || 1;
@@ -68,9 +67,10 @@ async function index(req, res) {
 
   // Get tasks with pagination and eager loading
   const tasks = await prisma.task.findMany({
-    where: {
-      userId: req.user.id, // only the tasks for this user!
-    },
+    where: whereClause, // only the tasks for this user!
+    skip,
+    take: limit,
+    orderBy: getOrderBy(req.query),
     select: { title: true, isCompleted: true, id: true },
   });
   if (tasks.length === 0) {
