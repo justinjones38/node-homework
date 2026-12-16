@@ -28,6 +28,7 @@ async function create(req, res) {
       title: value.title,
       isCompleted: value.isCompleted,
       userId: req.user.id,
+      priority: value.priority,
     },
     select: { id: true, title: true, isCompleted: true, priority: true }, // specify the column values to return
   });
@@ -46,6 +47,9 @@ async function index(req, res) {
       mode: "insensitive", // Case-insensitive search (ILIKE in PostgreSQL)
     };
   }
+  const totalTasks = await prisma.task.count({
+    where: whereClause,
+  });
 
   // Parse pagination parameters
   const page = parseInt(req.query.page) || 1;
@@ -63,12 +67,13 @@ async function index(req, res) {
 
   // Get tasks with pagination and eager loading
   const tasks = await prisma.task.findMany({
-    where: {
-      userId: req.user.id, // only the tasks for this user!
-    },
+    where: whereClause, // only the tasks for this user!
+    skip,
+    take: limit,
+    orderBy: getOrderBy(req.query),
     select: { title: true, isCompleted: true, id: true },
   });
-  if (!tasks) {
+  if (tasks.length === 0) {
     return res.status(404).json({
       message: "No tasks available",
     });
@@ -108,7 +113,7 @@ async function show(req, res) {
   return res.status(200).json(sanitizedTask);
 }
 
-async function update(req, res) {
+async function update(req, res, next) {
   const { error, value } = patchTaskSchema.validate(req.body, {
     abortEarly: false,
   });
