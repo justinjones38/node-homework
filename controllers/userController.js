@@ -107,7 +107,7 @@ async function logon(req, res) {
   });
   // also Prisma findUnique can't do a case insensitive search
   if (!user) {
-    return res.status(401).json({ error: "Email and/or password not found" });
+    return res.status(401).json({ message: "Email and/or password not found" });
   }
   const goodCredentials =
     user && (await comparePassword(password, user.hashedPassword));
