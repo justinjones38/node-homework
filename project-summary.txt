@@ -1,1 +1,5 @@
 https://node-homework-rjti.onrender.com/
+
+
+The analytics API provides user task stats at /api/analytics/users/1 and paginated user stats at /api/analytics/users?page=1&limit=10.
+Search tasks by title or user name with /api/analytics/tasks/search?q=meeting&limit=20
